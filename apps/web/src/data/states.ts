@@ -1,0 +1,95 @@
+import { z } from 'zod';
+import { StateAcbSchema, type StateAcb } from './schemas';
+
+export const ACB_BREAKDOWN = {
+  totalCases: 4053,
+  categories: [
+    { id: 'trap', label: 'Trap Operations', count: 2796, pct: 69.0 },
+    { id: 'misconduct', label: 'Criminal Misconduct', count: 579, pct: 14.3 },
+    { id: 'da', label: 'Disproportionate Assets (DA)', count: 418, pct: 10.3 },
+    { id: 'other', label: 'Other PC Act Offences', count: 260, pct: 6.4 },
+  ],
+  sourceIds: ['ncrb_acb_2023'],
+};
+
+const rawStates: StateAcb[] = [
+  {
+    stateCode: 'MH',
+    stateName: 'Maharashtra',
+    cases: 721,
+    convictionRatePct: 7.1,
+    trapPct: 86.0,
+    daPct: 4.2,
+    note: 'Highest absolute ACB caseload (721) paired with lowest major-state conviction rate (7.1%).',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'TN',
+    stateName: 'Tamil Nadu',
+    cases: 364,
+    convictionRatePct: 38.4,
+    trapPct: 71.0,
+    daPct: 14.8,
+    note: 'Second-largest caseload nationally with moderate trap dominance.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'KA',
+    stateName: 'Karnataka',
+    cases: 334,
+    convictionRatePct: 24.6,
+    trapPct: 76.0,
+    daPct: 12.9,
+    note: 'Lokayukta-ACB restructuring shifted caseload mid-cycle.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'RJ',
+    stateName: 'Rajasthan',
+    cases: 318,
+    convictionRatePct: 31.2,
+    trapPct: 79.5,
+    daPct: 8.5,
+    note: 'High proactive trap operations against revenue & police personnel.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'PB',
+    stateName: 'Punjab',
+    cases: 280,
+    convictionRatePct: 29.5,
+    trapPct: 74.0,
+    daPct: 11.4,
+    note: 'Top-5 caseload state driven by vigilance bureau helpline traps.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'UK',
+    stateName: 'Uttarakhand',
+    cases: 49,
+    convictionRatePct: 85.7,
+    trapPct: 81.6,
+    daPct: 10.2,
+    note: 'Highest reported state ACB conviction rate (85.7%) on a smaller docket.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+  {
+    stateCode: 'OD',
+    stateName: 'Odisha',
+    cases: 215,
+    convictionRatePct: 65.0,
+    trapPct: 16.0,
+    daPct: 80.0,
+    note: 'Outlier high-value strategy: 80% Disproportionate Assets focus with 65.0% conviction rate.',
+    confidence: 'official',
+    sourceIds: ['ncrb_acb_2023'],
+  },
+];
+
+export const STATE_ACB_DATA: StateAcb[] = z.array(StateAcbSchema).parse(rawStates);

@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-06T14:51:07.111166400Z",
+  "algorithm": "SHA-256",
+  "rootDir": "C:/Users/anupa/OneDrive/Documents/GitHub/Anupam2468/cgu_techathon_project/apps/web/src/data",
+  "fileCount": 9,
+  "merkleRoot": "359bfe3b6ad47e41076c3230167b4ada983f93adb714f906f006cc4a1daecb33",
+  "verified": true,
+  "files": [
+    {"path": "caveats.ts", "sha256": "1b7716ed40b2d37b301cfc4bcbfc58cc6c2071890251134d4dcef9f2cb66692d", "bytes": 5323},
+    {"path": "domains.ts", "sha256": "fb83b699db603b25e19d94754159cf0165da71177beba821e94e514972812390", "bytes": 23759},
+    {"path": "funnels.ts", "sha256": "a5221ee15aeea91945f12b978a8581273211718706d95407d1d7d0d4df2e828d", "bytes": 3950},
+    {"path": "glossary.ts", "sha256": "d8e0a96193ea22f2079c73613b62bde2c3186544666c57bd06b52fe0443add22", "bytes": 4488},
+    {"path": "index.ts", "sha256": "5e2b326b2e112e77bc4df7d2196ac2d070c8dddcea9cd9dd483274e61e9af2a0", "bytes": 216},
+    {"path": "metrics.ts", "sha256": "410377416a18afdf446517cbcf21e0e1dc9dd028b6342ed2f3f8f7ae9af4976c", "bytes": 31709},
+    {"path": "schemas.ts", "sha256": "afe378ced5b0932c04e1382511b52f7f945030b9f18e0e174a3eb6fa144fdfca", "bytes": 5010},
+    {"path": "sources.ts", "sha256": "6141d5bc087f320987bb925781a32889befca8c450943b2819cbeb0953b25308", "bytes": 7278},
+    {"path": "states.ts", "sha256": "e903d2777752f0f0b08c4471a896d43da7c0fb892ea9d580cd0031e66a79cc2b", "bytes": 2616}
+  ]
+}

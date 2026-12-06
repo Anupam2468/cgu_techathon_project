@@ -1,0 +1,493 @@
+import { z } from 'zod';
+import {
+  DomainSchema,
+  ReformSchema,
+  KpiTargetSchema,
+  type Domain,
+  type Reform,
+  type KpiTarget,
+} from './schemas';
+
+const rawDomains: Domain[] = [
+  {
+    id: 'd1',
+    slug: 'digital-rails-tax-fraud',
+    number: 1,
+    title: 'Digital Public Infrastructure & Tax Fraud',
+    titleHi: 'डिजिटल सार्वजनिक अवसंरचना और कर धोखाधड़ी',
+    tagline: 'Close the ₹74,782 cr GST fake ITC and ₹22,495 cr cyber-mule leakage on top of UPI & DBT.',
+    headlineMetricId: 'gst_itc_fy26',
+    summary:
+      'India built world-class digital payment and transfer rails (UPI ₹314L cr, DBT ₹54.45L cr, FASTag >98%), yet organised shell-firm GST billing (₹74,782 cr in FY26) and mule-network cyber fraud (₹22,495 cr in 2025) exploit KYC gaps and slow inter-agency freezes.',
+    keyRisks: [
+      'Fake GST ITC value doubled (+106%) and cases tripled (+228%) from FY24 to FY26',
+      '26.5 lakh suspected mule accounts drain cyber victims with only 1.97% NCRP-to-FIR conversion',
+      'Ex-legacy fresh bank frauds grew 23.2% YoY to ₹17,822 cr in FY26',
+    ],
+    kpiBaseline: 'GST fake ITC ₹74,782 cr; NCRP FIR rate 1.97%',
+    kpi2031Target: 'Cut fake ITC leakage ≥60%; scale MuleHunter.AI across 100% scheduled banks',
+    estimatedCostInrCr: 450,
+    estimatedUpsideInrCr: 55000,
+  },
+  {
+    id: 'd2',
+    slug: 'enforcement-anti-corruption',
+    number: 2,
+    title: 'Enforcement & Anti-Corruption Architecture',
+    titleHi: 'प्रवर्तन और भ्रष्टाचार-रोधी ढांचा',
+    tagline: 'Fix the 0.04% Lokpal sanction and 0.63% ED PMLA conviction bottleneck.',
+    headlineMetricId: 'ed_convictions',
+    summary:
+      'Central and state anti-corruption bodies generate high headline registration volumes (8,851 ED ECIRs, 17,523 Lokpal complaints, 70,584 CVC complaints, 4,053 State ACB cases) but face acute conviction attrition, trap bias (69%), and multi-decade trial delays.',
+    keyRisks: [
+      'ED PMLA shows 56 total convictions across 8,851 ECIRs and 2/193 politician convictions',
+      'Lokpal has granted only 7 prosecution sanctions out of 17,523 complaints',
+      'State ACBs lean 69% on low-level traps while DA/procurement cases lag; MH conviction is 7.1%',
+    ],
+    kpiBaseline: 'CBI 7,229 pending trials; State ACB 69% traps / 10.3% DA',
+    kpi2031Target: '≤24-month PMLA/PC Act trial disposal; ≥30% DA share in State ACBs',
+    estimatedCostInrCr: 620,
+    estimatedUpsideInrCr: 18500,
+  },
+  {
+    id: 'd3',
+    slug: 'judicial-forensic-capacity',
+    number: 3,
+    title: 'Judicial Capacity & Forensic Bottlenecks',
+    titleHi: 'न्यायिक क्षमता और फोरेंसिक अवरोध',
+    tagline: 'Fund 150 dedicated anti-corruption FTSCs for ₹668.5 cr—just 0.89% of annual fake GST ITC.',
+    headlineMetricId: 'court_backlog',
+    summary:
+      'With 5.93 crore pending cases, 15.1 judges per million people (vs the 50-judge Law Commission benchmark), 26.3% HC vacancies, and ~50% forensic lab vacancies, anti-corruption prosecution stalls before verdict.',
+    keyRisks: [
+      '409 CBI trials pending >20 years; 37.3% of 14,083 CBI appeals pending >10 years',
+      '~50% forensic staff vacancy cripples digital financial & voice-sample verification',
+      '26.3% High Court and 18.7% district judge vacancies choke appellate dockets',
+    ],
+    kpiBaseline: '5.93 cr backlog; 15.1 judges/M; ~50% FSL vacancy',
+    kpi2031Target: '150 dedicated FTSCs operational; FSL vacancies <10%; 25+ judges/M trajectory',
+    estimatedCostInrCr: 668.5,
+    estimatedUpsideInrCr: 28000,
+  },
+  {
+    id: 'd4',
+    slug: 'political-finance-electoral',
+    number: 4,
+    title: 'Political Finance & Electoral Integrity',
+    titleHi: 'राजनीतिक वित्त और चुनावी पारदर्शिता',
+    tagline: 'Replace opaque electoral trusts (+214% to ₹3,826 cr) and curb criminalisation.',
+    headlineMetricId: 'electoral_trusts_fy25',
+    summary:
+      'Following the Supreme Court strike-down of ₹16,518 cr Electoral Bonds, corporate funding surged +214% into Electoral Trusts (₹3,826 cr in FY25, ~82% to the ruling party) while 46% of Lok Sabha MPs and 47% of ministers carry declared criminal cases.',
+    keyRisks: [
+      'Electoral Trust inflows jumped from ₹1,218.36 cr (FY24) to ₹3,826 cr (FY25)',
+      'Crorepati candidates enjoy a 19.6% win rate vs 0.7% for non-crorepatis (28x gap)',
+      '46% of Lok Sabha MPs (251/543) and 47% of ministers (302/643) have declared criminal cases',
+    ],
+    kpiBaseline: '82% trust share to 1 party; 46% MPs with criminal cases',
+    kpi2031Target: 'Real-time ECI donor-recipient ledger; fast-track MP/MLA trials <12 months',
+    estimatedCostInrCr: 250,
+    estimatedUpsideInrCr: 15000,
+  },
+  {
+    id: 'd5',
+    slug: 'procurement-infra-welfare',
+    number: 5,
+    title: 'Public Procurement, Infrastructure & Welfare',
+    titleHi: 'सार्वजनिक खरीद, अवसंरचना और कल्याण योजनाएं',
+    tagline: 'Curb ₹3,28,452 cr infra overruns, 170 bridge collapses, and PM-JAY/MGNREGA leakage.',
+    headlineMetricId: 'infra_overruns',
+    summary:
+      'While GeM (₹20L cr GMV, ₹68,000 cr/yr estimated savings) and FASTag (>98% share) proved transparent rails cut rent, capital works still suffer ₹3,28,452 cr in cost overruns and 170 bridge collapses (202 deaths), alongside ₹1.21L cr PM-JAY dues/disputes and 14.5% MGNREGA audit recovery.',
+    keyRisks: [
+      '₹3,28,452 cr central infrastructure project cost overruns; 170 bridge collapses',
+      '2,003 PM-JAY hospitals de-empanelled amidst ₹1.21L cr unsettled claims/dues',
+      'Only 14.5% of ₹1,676.83 cr flagged in MGNREGA social audits has been recovered',
+    ],
+    kpiBaseline: '₹3.28L cr overruns; 14.5% MGNREGA social-audit recovery',
+    kpi2031Target: 'Mandatory quality escrow & GeM-linked sub-contracting; ≥60% audit recovery',
+    estimatedCostInrCr: 800,
+    estimatedUpsideInrCr: 92000,
+  },
+  {
+    id: 'd6',
+    slug: 'land-bribery-transparency',
+    number: 6,
+    title: 'Land, Citizen Bribery & Transparency',
+    titleHi: 'भूमि, नागरिक रिश्वत और पारदर्शिता',
+    tagline: 'Bridge the 99.8% RoR computerisation vs 73% land bribery chasm and clear 3.85L RTI appeals.',
+    headlineMetricId: 'bribery_land',
+    summary:
+      'Although 99.8% of Records of Rights are computerised, only 17 of 36 states/UTs run auto-mutation—leaving citizens facing 73% land bribery and 58% inheritance bribery, while 3,85,716 RTI appeals sit pending and 107 RTI activists have been killed.',
+    keyRisks: [
+      '73% bribery incidence in land registration; 58% in property/inheritance (up from 52% in 2022)',
+      '19 states/UTs still lack end-to-end automated mutation post-registration',
+      '3,85,716 RTI appeal backlog and 107 activist killings erode grassroots oversight',
+    ],
+    kpiBaseline: '73% land bribery; 17/36 auto-mutation; 3,85,716 RTI backlog',
+    kpi2031Target: '36/36 states auto-mutation + conclusive titling pilots; RTI backlog <60 days',
+    estimatedCostInrCr: 1100,
+    estimatedUpsideInrCr: 34000,
+  },
+];
+
+const rawReforms: Reform[] = [
+  // Domain 1
+  {
+    id: 'ref_d1_gst_biometric',
+    domainId: 'd1',
+    title: 'Mandatory Biometric Aadhaar-GSTIN Verification & Real-Time E-Way Geo-Fencing',
+    titleHi: 'अनिवार्य बायोमेट्रिक जीएसटीआईएन सत्यापन और रियल-टाइम ई-वे जियो-फेंसिंग',
+    summary:
+      'Block shell-firm registration at inception by coupling high-risk GSTINs to biometric Aadhaar KYC, electricity-meter APIs, and automated input-credit holds on anomalous circular chains.',
+    lever: 'tech',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 180,
+    upsideInrCr: 32000,
+    kpiTarget: 'Cut fake GST ITC filings by 45% within 24 months',
+  },
+  {
+    id: 'ref_d1_mulehunter_mandate',
+    domainId: 'd1',
+    title: 'Universal RBI MuleHunter.AI & 15-Minute NCRP Lien Freeze API',
+    titleHi: 'सार्वभौमिक आरबीआई म्यूलहंटर एआई और 15-मिनट एनसीआरपी लियन फ्रीज एपीआई',
+    summary:
+      'Mandate MuleHunter.AI integration (85%+ precision) across all scheduled commercial and cooperative banks, coupled with automated 15-minute inter-bank lien holds on 1930/NCRP alerts.',
+    lever: 'executive',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 120,
+    upsideInrCr: 12500,
+    kpiTarget: 'Increase cyber-fraud fund freeze recovery from <15% to 45%+',
+  },
+  {
+    id: 'ref_d1_fir_conversion',
+    domainId: 'd1',
+    title: 'Zero-FIR Cyber Cluster Prosecution Under BNSS Digital Consolidation',
+    titleHi: 'बीएनएसएस डिजिटल एकीकरण के तहत जीरो-एफआईआर साइबर क्लस्टर अभियोजन',
+    summary:
+      'Auto-bundle related NCRP complaints sharing common mule IFSC/UPI handles into state-level Zero-FIRs to close the 1.97% complaint-to-FIR conversion gap.',
+    lever: 'federal_bargain',
+    actionability: 'needs_federal_bargain',
+    horizon: 'H2',
+    costInrCr: 150,
+    upsideInrCr: 10500,
+    kpiTarget: 'Raise actionable FIR/cluster-prosecution coverage from 1.97% to 35%',
+  },
+
+  // Domain 2
+  {
+    id: 'ref_d2_lokpal_slas',
+    domainId: 'd2',
+    title: 'Statutory 90-Day Lokpal Sanction Clock & Public Disposal Dashboard',
+    titleHi: 'लोकपाल अभियोजन स्वीकृति के लिए 90-दिन की वैधानिक समय-सीमा',
+    summary:
+      'Amend Lokpal rules to mandate reasoned speaking orders within 90 days for all preliminary inquiries and publish anonymised sanction outcomes quarterly.',
+    lever: 'statute',
+    actionability: 'needs_statute',
+    horizon: 'H2',
+    costInrCr: 40,
+    upsideInrCr: 3000,
+    kpiTarget: 'Eliminate >180-day Lokpal inquiry backlogs',
+  },
+  {
+    id: 'ref_d2_acb_da_shift',
+    domainId: 'd2',
+    title: 'State ACB Grant-Linked Shift from Petty Traps (69%) to Systemic DA & Procurement Audits',
+    titleHi: 'राज्य एसीबी का ट्रैप (69%) से आय से अधिक संपत्ति व खरीद जांच की ओर रूपांतरण',
+    summary:
+      'Tie Central police modernisation grants to State ACBs dedicating ≥35% caseload to Disproportionate Assets and tender cartels, backed by dedicated prosecutors to lift Maharashtra-style 7.1% conviction rates.',
+    lever: 'federal_bargain',
+    actionability: 'needs_federal_bargain',
+    horizon: 'H2',
+    costInrCr: 380,
+    upsideInrCr: 9500,
+    kpiTarget: 'Lift median State ACB conviction rate above 55%',
+  },
+  {
+    id: 'ref_d2_pmla_case_triage',
+    domainId: 'd2',
+    title: 'ED/CBI Joint Forensic Asset-Recovery Fast Track & Time-Bound Closure Norms',
+    titleHi: 'ईडी/सीबीआई संयुक्त फोरेंसिक संपत्ति-वसूली और समयबद्ध निपटान मानदंड',
+    summary:
+      'Require mandatory 24-month closure or discharge review for ECIRs without prosecution complaints and digitise CBI sanction tracking across ministries.',
+    lever: 'executive',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 200,
+    upsideInrCr: 6000,
+    kpiTarget: 'Halve CBI trials pending >10 years within 36 months',
+  },
+
+  // Domain 3
+  {
+    id: 'ref_d3_150_ftscs',
+    domainId: 'd3',
+    title: 'Launch 150 Dedicated Anti-Corruption & Economic-Offence FTSCs (₹668.5 cr / 5 yrs)',
+    titleHi: '150 समर्पित भ्रष्टाचार-रोधी एवं आर्थिक अपराध फास्ट-ट्रैक न्यायालय (₹668.5 करोड़ / 5 वर्ष)',
+    summary:
+      'Deploy 150 FTSCs at ₹0.891 cr/court-year to clear 7,229 pending CBI trials and high-value GST/bank fraud cases; total 5-year outlay equals just 0.89% of FY26 fake GST ITC.',
+    lever: 'judicial',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 668.5,
+    upsideInrCr: 22000,
+    kpiTarget: 'Clear 100% of CBI trials pending >10 years by 2029',
+  },
+  {
+    id: 'ref_d3_forensic_surge',
+    domainId: 'd3',
+    title: 'National Forensic Staffing Mission & Private Lab Accreditation Framework',
+    titleHi: 'राष्ट्रीय फोरेंसिक भर्ती मिशन और मान्यता प्राप्त लैब ढांचा',
+    summary:
+      'Close ~50% forensic lab vacancies via fast-track technical hiring and empanel NABL-certified digital forensics labs to clear voice/device evidence queues.',
+    lever: 'federal_bargain',
+    actionability: 'needs_federal_bargain',
+    horizon: 'H2',
+    costInrCr: 290,
+    upsideInrCr: 4500,
+    kpiTarget: 'Reduce forensic vacancies from ~50% to <10%',
+  },
+  {
+    id: 'ref_d3_hc_vacancy_sla',
+    domainId: 'd3',
+    title: 'All-India Judicial Service & Collegium-MoL 90-Day Elevation Tracker',
+    titleHi: 'न्यायिक नियुक्तियों के लिए 90-दिन का पारदर्शी ट्रैकर',
+    summary:
+      'Cut High Court (26.3%) and District Court (18.7%) vacancies via pre-scheduled retirement-minus-6-months nomination pipelines.',
+    lever: 'judicial',
+    actionability: 'needs_statute',
+    horizon: 'H3',
+    costInrCr: 450,
+    upsideInrCr: 1500,
+    kpiTarget: 'Move from 15.1 toward 25+ judges per million by 2031',
+  },
+
+  // Domain 4
+  {
+    id: 'ref_d4_electoral_trust_sunshine',
+    domainId: 'd4',
+    title: 'Real-Time Digital Electoral Trust & Corporate Donor Beneficial-Ownership Ledger',
+    titleHi: 'रियल-टाइम डिजिटल इलेक्टोरल ट्रस्ट और कॉरपोरेट दानदाता पारदर्शिता लेजर',
+    summary:
+      'Mandate machine-readable donor-to-party linkage within 7 days of transfer and cap shell-company donations via mandatory 3-year profitable operating history.',
+    lever: 'statute',
+    actionability: 'needs_statute',
+    horizon: 'H2',
+    costInrCr: 85,
+    upsideInrCr: 9000,
+    kpiTarget: '100% real-time disclosure of Electoral Trust & party receipts >₹20,000',
+  },
+  {
+    id: 'ref_d4_mp_mla_courts',
+    domainId: 'd4',
+    title: 'Strict 12-Month Day-to-Day Trial Mandate for Sitting MPs/MLAs & Ministers',
+    titleHi: 'सांसदों/विधायकों और मंत्रियों के मुकदमों की 12-माह में दैनिक सुनवाई',
+    summary:
+      'Ring-fence dedicated High Court-monitored benches for the 46% MPs and 47% ministers facing criminal cases, prohibiting adjournment without recorded exceptional grounds.',
+    lever: 'judicial',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 110,
+    upsideInrCr: 4000,
+    kpiTarget: 'Conclude pending criminal trials of sitting legislators within 12 months',
+  },
+  {
+    id: 'ref_d4_public_campaign_matching',
+    domainId: 'd4',
+    title: 'Small-Donor Matching Fund & Verified Expenditure Telemetry',
+    titleHi: 'लघु-दानदाता मिलान निधि और सत्यापित चुनावी व्यय टेलीमेट्री',
+    summary:
+      'Reduce the 28x crorepati win-rate advantage (19.6% vs 0.7%) with audited small-donor matching grants and digital candidate spending ledgers.',
+    lever: 'statute',
+    actionability: 'needs_statute',
+    horizon: 'H3',
+    costInrCr: 55,
+    upsideInrCr: 2000,
+    kpiTarget: 'Broaden verified small-donor share of national party receipts to ≥30%',
+  },
+
+  // Domain 5
+  {
+    id: 'ref_d5_open_contracting',
+    domainId: 'd5',
+    title: 'OCDS Open-Contracting Telemetry & Mandatory Quality Escrow on Works >₹50 cr',
+    titleHi: '₹50 करोड़ से अधिक कार्यों में ओपन-कॉन्ट्रैक्टिंग और गुणवत्ता एस्क्रो',
+    summary:
+      'Publish machine-readable BOQs, sub-contractors, soil/concrete test hashes, and milestone geo-photos on PM GatiShakti/GeM to curb ₹3,28,452 cr cost overruns and bridge collapses.',
+    lever: 'tech',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 260,
+    upsideInrCr: 58000,
+    kpiTarget: 'Halve central infra cost overruns and enforce 5-year defect liability escrows',
+  },
+  {
+    id: 'ref_d5_pmjay_ai_audit',
+    domainId: 'd5',
+    title: 'PM-JAY Automated Medical-Procedure Anomaly Engine & 14-Day Claim Settlement',
+    titleHi: 'पीएम-जेएवाई स्वचालित दावा ऑडिट और 14-दिन का भुगतान निपटान',
+    summary:
+      'Pair instant ABHA-authenticated clinical audit flags with predictable 14-day settlement to eliminate both ghost-billing (2,003 de-empanelled hospitals) and genuine hospital dues.',
+    lever: 'tech',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 190,
+    upsideInrCr: 24000,
+    kpiTarget: 'Settle verified claims ≤14 days; cut fraudulent package claims by 70%',
+  },
+  {
+    id: 'ref_d5_mgnrega_recovery',
+    domainId: 'd5',
+    title: 'Statutory 90-Day Recovery & Ombudsman Enforcement for MGNREGA Social Audits',
+    titleHi: 'मनरेगा सामाजिक ऑडिट वसूली के लिए 90-दिन का वैधानिक प्रवर्तन',
+    summary:
+      'Link state labour-budget releases to raising MGNREGA misappropriation recovery from 14.5% to ≥65% via automated salary-lien recovery orders.',
+    lever: 'federal_bargain',
+    actionability: 'needs_federal_bargain',
+    horizon: 'H2',
+    costInrCr: 350,
+    upsideInrCr: 10000,
+    kpiTarget: 'Increase MGNREGA audit recovery from 14.5% to ≥65%',
+  },
+
+  // Domain 6
+  {
+    id: 'ref_d6_auto_mutation',
+    domainId: 'd6',
+    title: '36/36 State Auto-Mutation & Cadastral-Linked Digital Registration Under DILRMP 2.0',
+    titleHi: 'डीआईएलआरएमपी 2.0 के तहत सभी 36 राज्यों में ऑटो-म्यूटेशन और डिजिटल पंजीकरण',
+    summary:
+      'Close the 19-state auto-mutation gap with SASCI capex incentives tying registration directly to cadastral Bhu-Aadhaar updates, targeting 73% land & 58% inheritance bribery.',
+    lever: 'federal_bargain',
+    actionability: 'needs_federal_bargain',
+    horizon: 'H1',
+    costInrCr: 750,
+    upsideInrCr: 26000,
+    kpiTarget: 'Achieve 36/36 auto-mutation coverage and cut land bribery <20%',
+  },
+  {
+    id: 'ref_d6_rti_proactive',
+    domainId: 'd6',
+    title: 'Mandatory Section 4 Proactive Machine-Readable Disclosure & RTI Vacancy Filling',
+    titleHi: 'आरटीआई धारा 4 स्वैच्छिक डिजिटल प्रकटीकरण और रिक्ति भरना',
+    summary:
+      'Fill Information Commissioner vacancies automatically 60 days prior to retirement and publish machine-readable file-notings/tenders online to clear the 3,85,716 appeal backlog.',
+    lever: 'executive',
+    actionability: 'executive_now',
+    horizon: 'H1',
+    costInrCr: 140,
+    upsideInrCr: 5000,
+    kpiTarget: 'Reduce RTI appeal pendency from 3,85,716 to <50,000',
+  },
+  {
+    id: 'ref_d6_whistleblower_shield',
+    domainId: 'd6',
+    title: 'Operationalise Whistle Blowers Protection Act Rules & Witness Protection Escrow',
+    titleHi: 'व्हिसलब्लोअर संरक्षण अधिनियम नियम और गवाह सुरक्षा कोष लागू करना',
+    summary:
+      'Notify operational rules for anonymous digital disclosures and fund independent state witness protection cells to halt attacks on RTI activists (107 killed).',
+    lever: 'statute',
+    actionability: 'needs_statute',
+    horizon: 'H2',
+    costInrCr: 210,
+    upsideInrCr: 3000,
+    kpiTarget: '100% states with active Whistleblower/RTI protection desks',
+  },
+];
+
+const rawKpiTargets: KpiTarget[] = [
+  {
+    id: 'kpi_cpi',
+    domainId: 'd2',
+    metricLabel: 'India CPI Score',
+    baseline: '39 / 100 (Rank 91/182)',
+    target2031: '≥ 55 / 100 (Top 45 globally)',
+    horizon: 'H3',
+    actionability: 'needs_federal_bargain',
+    sourceIds: ['ti_cpi_2025'],
+  },
+  {
+    id: 'kpi_gst_itc',
+    domainId: 'd1',
+    metricLabel: 'Fake GST ITC Leakage',
+    baseline: '₹74,782 cr (30,162 cases)',
+    target2031: '≤ ₹25,000 cr (≥65% containment)',
+    horizon: 'H1',
+    actionability: 'executive_now',
+    sourceIds: ['dggi_gst_fy26'],
+  },
+  {
+    id: 'kpi_ncrp_fir',
+    domainId: 'd1',
+    metricLabel: 'NCRP Complaint-to-FIR / Freeze Rate',
+    baseline: '1.97% FIR conversion; ₹22,495 cr lost',
+    target2031: '≥ 35% cluster-FIR; 45% lien freeze recovery',
+    horizon: 'H2',
+    actionability: 'needs_federal_bargain',
+    sourceIds: ['i4c_cyber_2025', 'rbi_mulehunter_2025'],
+  },
+  {
+    id: 'kpi_ftsc',
+    domainId: 'd3',
+    metricLabel: 'Anti-Corruption FTSCs & Trial Delay',
+    baseline: '7,229 CBI pending trials (409 >20 yr)',
+    target2031: '150 FTSCs live (₹668.5 cr); <24 mo trial cycle',
+    horizon: 'H1',
+    actionability: 'executive_now',
+    sourceIds: ['doj_ftsc_2025', 'cbi_cvc_annual_2025'],
+  },
+  {
+    id: 'kpi_forensic',
+    domainId: 'd3',
+    metricLabel: 'Forensic Lab Vacancies',
+    baseline: '~50% staff vacant',
+    target2031: '< 10% vacant across central & state FSLs',
+    horizon: 'H2',
+    actionability: 'needs_federal_bargain',
+    sourceIds: ['njdg_law_2025'],
+  },
+  {
+    id: 'kpi_political_finance',
+    domainId: 'd4',
+    metricLabel: 'Political Finance Real-Time Disclosure',
+    baseline: '₹3,826 cr Electoral Trusts (~82% 1 party)',
+    target2031: '100% 7-day donor ledger; <12 mo MP/MLA trials',
+    horizon: 'H2',
+    actionability: 'needs_statute',
+    sourceIds: ['eci_adr_bonds_2025', 'adr_affidavits_2024'],
+  },
+  {
+    id: 'kpi_infra_overrun',
+    domainId: 'd5',
+    metricLabel: 'Central Infra Overruns & MGNREGA Recovery',
+    baseline: '₹3,28,452 cr overruns; 14.5% audit recovery',
+    target2031: '≤ ₹1.5L cr overruns; ≥65% audit recovery',
+    horizon: 'H2',
+    actionability: 'executive_now',
+    sourceIds: ['mospi_infra_2025', 'pmjay_mgnrega_audit_2025'],
+  },
+  {
+    id: 'kpi_land_auto_mutation',
+    domainId: 'd6',
+    metricLabel: 'Land Auto-Mutation & Bribery Incidence',
+    baseline: '17/36 states; 73% land bribery; 3.85L RTI backlog',
+    target2031: '36/36 auto-mutation; <20% bribery; <50k RTI backlog',
+    horizon: 'H1',
+    actionability: 'needs_federal_bargain',
+    sourceIds: ['dolr_dilrmp_2025', 'localcircles_gcb_2025', 'sns_rti_2025'],
+  },
+];
+
+export const DOMAINS: Domain[] = z.array(DomainSchema).parse(rawDomains);
+export const DOMAINS_BY_ID: Record<string, Domain> = Object.fromEntries(
+  DOMAINS.map((d) => [d.id, d])
+);
+
+export const REFORMS: Reform[] = z.array(ReformSchema).parse(rawReforms);
+export const REFORMS_BY_ID: Record<string, Reform> = Object.fromEntries(
+  REFORMS.map((r) => [r.id, r])
+);
+
+export const KPI_TARGETS: KpiTarget[] = z.array(KpiTargetSchema).parse(rawKpiTargets);

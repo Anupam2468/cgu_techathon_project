@@ -1,0 +1,146 @@
+rules_version = '2';
+
+// ===============================================================
+// Integrity Atlas (2026–2031) — Cloud Firestore Security Rules
+// ===============================================================
+//
+// Security Posture:
+//   Strict read-only public dataset mirror.
+//   - Only the 6 explicitly enumerated top-level research collections
+//     below are publicly readable (`get`, `list`).
+//   - ALL client-side writes (`create`, `update`, `delete`) are
+//     unconditionally denied (`if false;`).
+//   - Data ingestion and updates occur exclusively server-side via the
+//     Firebase Admin SDK / verified CI pipelines using IAM service
+//     credentials (which bypass Security Rules).
+//   - User profiles, authentication flows, and citizen reporting /
+//     whistleblower intake are explicitly out of scope and denied by
+//     the root catch-all deny rule.
+//   - Single-segment document wildcards (`{docId}`) are used on each
+//     collection so no nested subcollections inherit read access.
+//
+// ===============================================================
+// Assumed Data Model (Non-PII Public Research Data Only)
+// ===============================================================
+//
+// Note: No application code in `apps/web` currently defines Firestore
+// queries or TypeScript collection schemas; the schemas below document
+// the baseline non-PII contract enforced by server-side CI ingestion.
+//
+// Collection: metrics
+// Document ID: {metricId}
+// Fields (non-PII):
+//   - id: string (required) - stable metric identifier
+//   - domainId: string (required) - parent domain slug/id
+//   - title: string (required) - human-readable indicator title
+//   - unit: string (required) - measurement unit (e.g., '%', 'INR Cr', 'index')
+//   - observations: list<map> (required) - annual values across 2026–2031
+//   - sourceIds: list<string> (required) - linked source document IDs
+//   - caveatIds: list<string> (optional) - linked methodological caveat IDs
+//   - manifestId: string (required) - provenance manifest reference
+//   - updatedAt: timestamp (required) - server ingestion timestamp
+//
+// Collection: sources
+// Document ID: {sourceId}
+// Fields (non-PII):
+//   - id: string (required) - stable source identifier
+//   - name: string (required) - institutional/publication name
+//   - publisher: string (required) - issuing body
+//   - url: string (required) - canonical public reference URL
+//   - publishedAt: timestamp/string (optional) - publication date
+//   - license: string (optional) - dataset reuse license
+//   - manifestId: string (required) - provenance manifest reference
+//
+// Collection: domains
+// Document ID: {domainId}
+// Fields (non-PII):
+//   - id: string (required) - stable domain identifier
+//   - slug: string (required) - URL-safe domain slug
+//   - name: string (required) - domain display name
+//   - description: string (required) - scope summary
+//   - displayOrder: int (required) - UI ordering index
+//   - manifestId: string (required) - provenance manifest reference
+//
+// Collection: reforms
+// Document ID: {reformId}
+// Fields (non-PII):
+//   - id: string (required) - stable reform identifier
+//   - domainId: string (required) - linked domain identifier
+//   - title: string (required) - reform initiative title
+//   - status: string (required) - e.g. 'proposed' | 'enacted' | 'implemented'
+//   - summary: string (required) - factual summary
+//   - sourceIds: list<string> (required) - supporting public sources
+//   - caveatIds: list<string> (optional) - linked caveats
+//   - manifestId: string (required) - provenance manifest reference
+//
+// Collection: caveats
+// Document ID: {caveatId}
+// Fields (non-PII):
+//   - id: string (required) - stable caveat identifier
+//   - title: string (required) - short caveat heading
+//   - severity: string (required) - e.g. 'info' | 'warning' | 'limitation'
+//   - description: string (required) - methodological limitation note
+//   - affectedMetricIds: list<string> (optional) - impacted metrics
+//   - sourceIds: list<string> (optional) - reference sources
+//   - manifestId: string (required) - provenance manifest reference
+//
+// Collection: provenance_manifests
+// Document ID: {manifestId}
+// Fields (non-PII):
+//   - id: string (required) - release/build manifest identifier
+//   - version: string (required) - semantic dataset version
+//   - generatedAt: timestamp (required) - CI build timestamp
+//   - gitCommitSha: string (required) - immutable source commit SHA
+//   - checksumSha256: string (required) - dataset integrity digest
+//   - recordCounts: map (required) - document counts per collection
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------------------
+    // Default Catch-All Deny
+    // Blocks all reads and writes to any collection, document, or
+    // nested subcollection not explicitly allowed below.
+    // -----------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------
+    // Explicit Public Read-Only Research Collections (Non-PII)
+    // Client writes are strictly forbidden; Admin SDK / CI only.
+    // -----------------------------------------------------------
+
+    match /metrics/{metricId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /sources/{sourceId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /domains/{domainId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /reforms/{reformId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /caveats/{caveatId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /provenance_manifests/{manifestId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+  }
+}

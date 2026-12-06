@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+:root {
+  --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-jetbrains: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', ui-sans-serif, sans-serif;
+
+  --paper: #FAF8F5;
+  --paper-2: #F5F2EB;
+  --card: #FFFFFF;
+  --line: #E7E1D6;
+  --ink: #1C1917;
+  --ink-2: #57534E;
+  --ink-3: #78716C;
+
+  --navy-900: #14253D;
+  --navy-700: #1E3A5F;
+  --navy-100: #E6ECF4;
+
+  --worsening: #B42318;
+  --worsening-tint: #FDECEA;
+  --plateau: #B45309;
+  --plateau-tint: #FBF0E1;
+  --easing: #2E6F65;
+  --easing-tint: #E3F0ED;
+  --contested: #6B5B95;
+  --contested-tint: #EFECF6;
+
+  --focus-ring: 2px solid var(--navy-700);
+}
+
+.dark {
+  --paper: #0F1722;
+  --paper-2: #162030;
+  --card: #1B2738;
+  --line: #2B3B52;
+  --ink: #F5F2EB;
+  --ink-2: #CBD5E1;
+  --ink-3: #94A3B8;
+
+  --navy-900: #E2E8F0;
+  --navy-700: #7DD3FC;
+  --navy-100: #1E2E46;
+
+  --worsening: #FCA5A5;
+  --worsening-tint: #3D1A1F;
+  --plateau: #FCD34D;
+  --plateau-tint: #3B2811;
+  --easing: #6EE7B7;
+  --easing-tint: #14332C;
+  --contested: #C4B5FD;
+  --contested-tint: #2B2440;
+
+  --focus-ring: 2px solid var(--navy-700);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-navy-900: var(--navy-900);
+  --color-navy-700: var(--navy-700);
+  --color-navy-100: var(--navy-100);
+  --color-worsening: var(--worsening);
+  --color-worsening-tint: var(--worsening-tint);
+  --color-plateau: var(--plateau);
+  --color-plateau-tint: var(--plateau-tint);
+  --color-easing: var(--easing);
+  --color-easing-tint: var(--easing-tint);
+  --color-contested: var(--contested);
+  --color-contested-tint: var(--contested-tint);
+
+  --font-sans: var(--font-jakarta), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-devanagari: var(--font-devanagari), var(--font-jakarta), sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus ring matching Civic Ledger tokens */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--navy-700);
+    outline-offset: 2px;
+  }
+
+  /* Tabular numerals for ledger precision */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Contested diagonal hatch CSS utility matching <pattern id="contested-hatch"> */
+.bg-contested-hatch {
+  background-color: var(--contested-tint);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    color-mix(in srgb, var(--contested) 18%, transparent) 5px,
+    color-mix(in srgb, var(--contested) 18%, transparent) 7px
+  );
+}
+
+/* Respect user motion preferences across the ledger */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
